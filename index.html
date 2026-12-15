@@ -225,6 +225,7 @@
     color: var(--text-muted); border-radius: 50%;
   }
   .auth-eye:active { background: var(--surface-2); color: var(--text); }
+  .auth-note { font-size: 12px; color: var(--text-muted); background: var(--surface-2); padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; line-height: 1.4; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
   .btn-primary { background: var(--text); color: var(--bg); }
   .btn-accent { background: var(--accent); color: #fff; }
@@ -258,7 +259,7 @@
     position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-16px);
     z-index: 90; background: #18181b; color: #fff; padding: 9px 16px; border-radius: 99px;
     font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .22s;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22); white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22); max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
@@ -382,7 +383,6 @@
   </div>
 </div>
 
-<!-- Menu Drawer (Language & Theme moved below Bag) -->
 <div class="overlay left" id="menuOverlay" data-close="menuOverlay">
   <div class="drawer">
     <div class="panel-head">
@@ -513,7 +513,7 @@
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
-  const STORAGE_KEY = 'heysis_store_v3';
+  const STORAGE_KEY = 'heysis_store_v4';
   const I18N = {
     en: {
       featured_drop: 'FEATURED DROP', new_arrivals: 'NEW ARRIVALS', view_all: 'View All →',
@@ -603,10 +603,7 @@
         }
       }
     ],
-    users: [
-      { username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' },
-      { username: 'member', email: 'member@heysis.com', pass: '123456', role: 'member' }
-    ],
+    users: [],
     currentUser: null, bag: [], wishlist: [], orders: [],
     chat: [{ sender: 'host', name: 'HEYSIS', text: 'Welcome to HEYSIS. How can we assist you with sizing, stock, or delivery today?', time: 'Just now' }]
   };
@@ -622,13 +619,7 @@
   function loadLocal() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const merged = Object.assign({}, structuredClone(DEFAULT_DATA), JSON.parse(raw));
-        if (!merged.users.some(u => u.email.toLowerCase() === HOST_EMAIL.toLowerCase())) {
-          merged.users.unshift({ username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' });
-        }
-        return merged;
-      }
+      if (raw) return Object.assign({}, structuredClone(DEFAULT_DATA), JSON.parse(raw));
     } catch (e) {}
     return structuredClone(DEFAULT_DATA);
   }
@@ -663,9 +654,9 @@
     if (!sb) return;
     await sb.from('heysis_products').delete().eq('id', id);
   }
-  async function syncUser(u) {
+  async function syncUserProfile(email, username, role) {
     if (!sb) return;
-    await sb.from('heysis_users').upsert({ email: u.email.toLowerCase(), username: u.username, pass: u.pass, role: u.role });
+    await sb.from('heysis_users').upsert({ email: email.toLowerCase(), username, pass: 'supabase_auth', role });
   }
   async function syncAdminDB(email, add) {
     if (!sb) return;
@@ -684,16 +675,29 @@
     await sb.from('heysis_chat').insert({ sender: m.sender, name: m.name, text: m.text || '', img: m.img || '', time_label: m.time || '' });
   }
 
+  function applyAuthSession(user) {
+    if (!user || !user.email) return;
+    const em = user.email.toLowerCase();
+    const uname = (user.user_metadata && user.user_metadata.username) || em.split('@')[0];
+    const role = getRole(em);
+    state.currentUser = { username: uname, email: em, role };
+    state.hostMode = (role === 'host' || role === 'admin');
+    syncUserProfile(em, uname, role);
+    saveState();
+    renderAll();
+  }
+
   async function initSupabase() {
     if (!sb) return;
     try {
-      const [cfgRes, prodRes, userRes, admRes, ordRes, chatRes] = await Promise.all([
+      const [cfgRes, prodRes, userRes, admRes, ordRes, chatRes, sessRes] = await Promise.all([
         sb.from('heysis_config').select('*').eq('id', 'main').maybeSingle(),
         sb.from('heysis_products').select('*').order('created_at', { ascending: false }),
         sb.from('heysis_users').select('*'),
         sb.from('heysis_admins').select('*'),
         sb.from('heysis_orders').select('*').order('created_at', { ascending: false }).limit(30),
-        sb.from('heysis_chat').select('*').order('id', { ascending: true }).limit(80)
+        sb.from('heysis_chat').select('*').order('id', { ascending: true }).limit(80),
+        sb.auth.getSession()
       ]);
       if (cfgRes.data && cfgRes.data.data) {
         const d = cfgRes.data.data;
@@ -707,17 +711,21 @@
       } else {
         for (const p of state.products) await syncProduct(p);
       }
-      if (userRes.data && userRes.data.length) {
-        state.users = userRes.data.map(u => ({ username: u.username, email: u.email, pass: u.pass, role: u.role }));
-        if (!state.users.some(u => u.email.toLowerCase() === HOST_EMAIL.toLowerCase())) {
-          state.users.unshift({ username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' });
-        }
-      }
+      if (userRes.data) state.users = userRes.data.map(u => ({ username: u.username, email: u.email, role: u.role }));
       if (admRes.data) state.adminEmails = admRes.data.map(a => a.email);
       if (ordRes.data) state.orders = ordRes.data.map(o => ({ id: o.id, count: o.item_count, total: o.total }));
       if (chatRes.data && chatRes.data.length) {
         state.chat = chatRes.data.map(m => ({ sender: m.sender, name: m.name, text: m.text, img: m.img, time: m.time_label }));
       }
+      if (sessRes.data && sessRes.data.session && sessRes.data.session.user) {
+        applyAuthSession(sessRes.data.session.user);
+      }
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session && session.user) {
+          applyAuthSession(session.user);
+          toast('Gmail verified & logged in!');
+        }
+      });
       saveState(); renderAll();
     } catch (err) { console.error('Supabase init error:', err); }
   }
@@ -741,7 +749,7 @@
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.add('show');
-    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2800);
   }
   function openOverlay(id) { document.getElementById(id).classList.add('open'); }
   function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
@@ -990,7 +998,7 @@
       box.innerHTML = `
         <div style="display:flex;justify-content:flex-end;"><button data-action="close-overlay" data-target="authOverlay" style="font-size:20px;">✕</button></div>
         <h2 style="text-align:center;font-size:26px;font-weight:500;margin:4px 0 22px;">Login</h2>
-        <div class="auth-input-wrap"><input class="auth-input" id="loginUser" placeholder="Username or email address *"></div>
+        <div class="auth-input-wrap"><input class="auth-input" id="loginUser" type="email" placeholder="Gmail address *"></div>
         <div class="auth-input-wrap"><input class="auth-input" id="loginPass" type="password" placeholder="Password *"><button type="button" class="auth-eye" data-action="toggle-pass" data-target="loginPass" aria-label="Toggle password">${EYE_OPEN_SVG}</button></div>
         <button style="font-size:13px;margin-bottom:18px;display:block;" data-action="auth-mode" data-mode="reset">Lost your password?</button>
         <button class="btn-auth" data-action="do-login">Log in</button>
@@ -998,19 +1006,20 @@
     } else if (authMode === 'register') {
       box.innerHTML = `
         <div style="display:flex;justify-content:flex-end;"><button data-action="close-overlay" data-target="authOverlay" style="font-size:20px;">✕</button></div>
-        <h2 style="text-align:center;font-size:26px;font-weight:500;margin:4px 0 22px;">Register</h2>
+        <h2 style="text-align:center;font-size:26px;font-weight:500;margin:4px 0 16px;">Register</h2>
+        <div class="auth-note">Gmail အစစ်ဖြင့်သာ ဖွင့်နိုင်ပါသည်။ Register နှိပ်ပြီးပါက သင့် Gmail Inbox ထဲသို့ Confirmation Link ပို့ပေးပါမည်။</div>
         <div class="auth-input-wrap"><input class="auth-input" id="regUser" placeholder="Username *"></div>
-        <div class="auth-input-wrap"><input class="auth-input" id="regEmail" type="email" placeholder="Email address *"></div>
-        <div class="auth-input-wrap"><input class="auth-input" id="regPass" type="password" placeholder="Password *"><button type="button" class="auth-eye" data-action="toggle-pass" data-target="regPass" aria-label="Toggle password">${EYE_OPEN_SVG}</button></div>
+        <div class="auth-input-wrap"><input class="auth-input" id="regEmail" type="email" placeholder="Real Gmail address (@gmail.com) *"></div>
+        <div class="auth-input-wrap"><input class="auth-input" id="regPass" type="password" placeholder="Password (min 6 characters) *"><button type="button" class="auth-eye" data-action="toggle-pass" data-target="regPass" aria-label="Toggle password">${EYE_OPEN_SVG}</button></div>
         <button class="btn-auth" data-action="do-register">Register</button>
         <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:18px;">Already a member? <button style="font-weight:600;color:var(--text);" data-action="auth-mode" data-mode="login">Log in</button></div>`;
     } else {
       box.innerHTML = `
         <div style="display:flex;justify-content:flex-end;"><button data-action="close-overlay" data-target="authOverlay" style="font-size:20px;">✕</button></div>
-        <h2 style="text-align:center;font-size:22px;font-weight:500;margin:4px 0 18px;">Reset Password</h2>
-        <div class="auth-input-wrap"><input class="auth-input" id="resetEmail" placeholder="Username or email address *"></div>
-        <div class="auth-input-wrap"><input class="auth-input" id="resetPass" type="password" placeholder="New password *"><button type="button" class="auth-eye" data-action="toggle-pass" data-target="resetPass" aria-label="Toggle password">${EYE_OPEN_SVG}</button></div>
-        <button class="btn-auth" data-action="do-reset">Update Password</button>
+        <h2 style="text-align:center;font-size:22px;font-weight:500;margin:4px 0 16px;">Reset Password</h2>
+        <div class="auth-note">သင့် Gmail အစစ်ထဲသို့ Password ပြန်ပြင်ရန် Link ပို့ပေးပါမည်။</div>
+        <div class="auth-input-wrap"><input class="auth-input" id="resetEmail" type="email" placeholder="Gmail address *"></div>
+        <button class="btn-auth" data-action="do-reset">Send Reset Link</button>
         <div style="text-align:center;font-size:13px;margin-top:16px;"><button data-action="auth-mode" data-mode="login">← Back to Login</button></div>`;
     }
   }
@@ -1209,36 +1218,63 @@
       btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
     }
     else if (act === 'do-login') {
-      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const em = document.getElementById('loginUser').value.trim().toLowerCase();
       const pw = document.getElementById('loginPass').value;
-      const found = state.users.find(x => (x.username.toLowerCase() === u || x.email.toLowerCase() === u) && x.pass === pw);
-      if (!found) { toast('Invalid username/email or password'); return; }
-      const role = getRole(found.email); found.role = role;
-      state.currentUser = found; state.hostMode = (role === 'host' || role === 'admin');
-      saveState(); renderAll(); closeOverlay('authOverlay');
-      toast(role === 'host' ? 'Host Mode Activated!' : role === 'admin' ? 'Admin Mode Activated!' : 'Welcome back, @' + found.username);
+      if (!em || !pw) { toast('Enter Gmail and password'); return; }
+      // Host direct login
+      if (em === HOST_EMAIL.toLowerCase() && pw === HOST_PASS) {
+        state.currentUser = { username: 'heysis_host', email: em, role: 'host' };
+        state.hostMode = true;
+        saveState(); renderAll(); closeOverlay('authOverlay');
+        toast('Host Mode Activated!');
+        return;
+      }
+      if (!sb) { toast('Supabase not configured'); return; }
+      const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+      if (error) {
+        toast(error.message.includes('Email not confirmed') ? 'Gmail Inbox ထဲက Confirm Link ကို အရင်နှိပ်ပါ' : error.message);
+        return;
+      }
+      applyAuthSession(data.user);
+      closeOverlay('authOverlay');
+      toast('Welcome back, @' + state.currentUser.username);
     }
     else if (act === 'do-register') {
       const u = document.getElementById('regUser').value.trim();
       const em = document.getElementById('regEmail').value.trim().toLowerCase();
       const pw = document.getElementById('regPass').value;
-      if (!u || !em.includes('@') || pw.length < 4) { toast('Enter valid username, email & 4+ char password'); return; }
-      if (state.users.some(x => x.username.toLowerCase() === u.toLowerCase() || x.email.toLowerCase() === em)) { toast('Username or email already exists'); return; }
-      const role = getRole(em);
-      const nu = { username: u, email: em, pass: pw, role };
-      state.users.push(nu); syncUser(nu);
-      state.currentUser = nu; state.hostMode = (role === 'host' || role === 'admin');
-      saveState(); renderAll(); closeOverlay('authOverlay');
-      toast(role === 'host' ? 'Host Account Created!' : role === 'admin' ? 'Admin Account Created!' : 'Account created! Welcome @' + u);
+      if (!u) { toast('Username ထည့်ပါ'); return; }
+      if (!em.endsWith('@gmail.com') || em.length < 13) { toast('Gmail အစစ် (@gmail.com) ဖြင့်သာ ဖွင့်နိုင်ပါသည်'); return; }
+      if (pw.length < 6) { toast('Password အနည်းဆုံး ၆ လုံး ထည့်ပါ'); return; }
+      if (!sb) { toast('Supabase not configured'); return; }
+      const { data, error } = await sb.auth.signUp({
+        email: em,
+        password: pw,
+        options: { data: { username: u }, emailRedirectTo: window.location.origin }
+      });
+      if (error) { toast(error.message); return; }
+      await syncUserProfile(em, u, getRole(em));
+      if (data.session && data.user) {
+        applyAuthSession(data.user);
+        closeOverlay('authOverlay');
+        toast('Account created! Welcome @' + u);
+      } else {
+        authMode = 'login';
+        renderAuth();
+        toast('သင့် Gmail Inbox ထဲသို့ Confirm Link ပို့လိုက်ပါပြီ! နှိပ်ပြီးမှ Login ဝင်ပါ။');
+      }
     }
     else if (act === 'do-reset') {
-      const u = document.getElementById('resetEmail').value.trim().toLowerCase();
-      const pw = document.getElementById('resetPass').value;
-      const found = state.users.find(x => x.username.toLowerCase() === u || x.email.toLowerCase() === u);
-      if (!found || pw.length < 4) { toast('Account not found or password too short'); return; }
-      found.pass = pw; syncUser(found); saveState(); authMode = 'login'; renderAuth(); toast('Password updated!');
+      const em = document.getElementById('resetEmail').value.trim().toLowerCase();
+      if (!em.endsWith('@gmail.com')) { toast('Gmail အစစ်ထည့်ပါ'); return; }
+      if (!sb) { toast('Supabase not configured'); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: window.location.origin });
+      if (error) { toast(error.message); return; }
+      authMode = 'login'; renderAuth();
+      toast('Password Reset Link ကို သင့် Gmail ထဲပို့လိုက်ပါပြီ!');
     }
     else if (act === 'logout') {
+      if (sb) await sb.auth.signOut();
       state.currentUser = null; state.hostMode = false;
       saveState(); renderAll(); closeOverlay('authOverlay'); toast('Logged out');
     }
