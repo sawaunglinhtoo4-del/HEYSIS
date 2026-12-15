@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>HEYSIS — Personal Luxury Clothing Label</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
     --bg: #faf9f7;
@@ -48,34 +49,17 @@
   svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   .hidden { display: none !important; }
 
-  /* Announcement */
   .announce {
-    background: #18181b;
-    color: #fff;
-    font-size: 11px;
-    letter-spacing: 0.4px;
-    text-align: center;
-    padding: 7px 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    background: #18181b; color: #fff; font-size: 11px; letter-spacing: 0.4px;
+    text-align: center; padding: 7px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   [data-theme="dark"] .announce { background: #27272a; }
 
-  /* Header */
   .header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: var(--glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    position: sticky; top: 0; z-index: 40;
+    background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border); padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
   .brand-wrap { display: flex; flex-direction: column; cursor: pointer; }
@@ -84,140 +68,86 @@
   .icon-btn {
     width: 36px; height: 36px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--surface-2); color: var(--text);
-    border: 1px solid var(--border); position: relative;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); position: relative;
     transition: transform .15s, background .15s;
   }
   .icon-btn:active { transform: scale(0.94); }
   .badge-dot {
-    position: absolute; top: -2px; right: -2px;
-    min-width: 17px; height: 17px; padding: 0 4px;
-    border-radius: 99px; background: var(--accent); color: #fff;
-    font-size: 10px; font-weight: 700;
+    position: absolute; top: -2px; right: -2px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 99px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* Search Bar */
-  .search-bar {
-    padding: 10px 14px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 8px;
-  }
-  .search-input {
-    flex: 1; padding: 9px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--surface-2);
-    font-size: 13px; outline: none;
-  }
+  .search-bar { padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .search-input { flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; outline: none; }
 
-  /* Host Toolbar */
   .host-bar {
-    background: var(--accent-soft);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 14px;
-    display: flex; align-items: center; gap: 8px;
-    overflow-x: auto; scrollbar-width: none;
+    background: var(--accent-soft); border-bottom: 1px solid var(--border); padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none;
   }
   .host-bar::-webkit-scrollbar { display: none; }
   .host-chip {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 6px 11px; border-radius: 99px;
-    background: var(--surface); border: 1px solid var(--border);
-    font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; white-space: nowrap;
   }
   .host-chip.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
   .host-chip.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
   .host-chip.danger { color: var(--danger); border-color: rgba(220,38,38,0.3); }
 
-  /* Container & Sections */
   .container { max-width: 980px; margin: 0 auto; padding: 16px 14px; }
   .sec-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
   .sec-kicker { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--accent); text-transform: uppercase; }
   .sec-title { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
   .link-btn { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 
-  /* Editorial New Arrivals */
   .editorial-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 28px; }
   @media (min-width: 720px) { .editorial-grid { grid-template-columns: repeat(2, 1fr); } }
-  .ed-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);
-  }
+  .ed-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
   .ed-media { position: relative; aspect-ratio: 4/5; background: var(--surface-2); overflow: hidden; cursor: pointer; }
   .ed-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
   .ed-badges { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; z-index: 2; }
   .pill-badge {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
-    padding: 4px 10px; border-radius: 99px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.6px; padding: 4px 10px; border-radius: 99px;
     background: rgba(24,24,27,0.88); color: #fff; text-transform: uppercase;
   }
   .pill-badge.disc { background: var(--accent); }
   .pill-badge.stock { background: rgba(255,255,255,0.92); color: #b45309; }
   .wish-fab {
-    position: absolute; top: 12px; right: 12px; z-index: 2;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(255,255,255,0.9); color: #18181b;
-    display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 12px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.9); color: #18181b; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 2px 10px rgba(0,0,0,0.12);
   }
   .wish-fab.active { color: #dc2626; }
-  .host-card-actions {
-    position: absolute; bottom: 12px; right: 12px; z-index: 3;
-    display: flex; gap: 6px;
-  }
+  .host-card-actions { position: absolute; bottom: 12px; right: 12px; z-index: 3; display: flex; gap: 6px; }
   .host-mini-btn {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: rgba(24,24,27,0.82); color: #fff;
-    backdrop-filter: blur(8px);
-    display: flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%; background: rgba(24,24,27,0.82); color: #fff;
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
   }
   .host-mini-btn.del { background: rgba(220,38,38,0.88); }
   .ed-body { padding: 14px; }
   .ed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .ed-cat { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
   .swatches { display: flex; align-items: center; gap: 6px; }
-  .swatch {
-    width: 16px; height: 16px; border-radius: 50%;
-    border: 1.5px solid rgba(128,128,128,0.35);
-    transition: transform .15s, box-shadow .15s;
-  }
+  .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(128,128,128,0.35); transition: transform .15s, box-shadow .15s; }
   .swatch.active { transform: scale(1.18); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--text); }
   .ed-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; cursor: pointer; }
   .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
   .price-now { font-size: 16px; font-weight: 700; }
   .price-old { font-size: 12px; color: var(--text-muted); text-decoration: line-through; }
-  .quick-add-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding-top: 10px; border-top: 1px solid var(--border); gap: 8px;
-  }
+  .quick-add-row { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border); gap: 8px; }
   .qa-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: var(--text-muted); }
   .qa-sizes { display: flex; gap: 5px; flex-wrap: wrap; }
-  .qa-btn {
-    min-width: 30px; height: 28px; padding: 0 7px; border-radius: 7px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    font-size: 11px; font-weight: 700;
-  }
+  .qa-btn { min-width: 30px; height: 28px; padding: 0 7px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; font-weight: 700; }
   .qa-btn:active { background: var(--text); color: var(--bg); }
 
-  /* Filter Pills */
-  .filter-bar {
-    display: flex; align-items: center; gap: 8px;
-    overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px;
-    scrollbar-width: none;
-  }
+  .filter-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px; scrollbar-width: none; }
   .filter-bar::-webkit-scrollbar { display: none; }
-  .filter-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 7px 12px; border-radius: 99px;
-    border: 1px solid var(--border); background: var(--surface);
-    font-size: 12px; font-weight: 600; white-space: nowrap;
-  }
+  .filter-pill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; white-space: nowrap; }
   .filter-pill.active { border-color: var(--text); background: var(--text); color: var(--bg); }
   .view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .view-btn { padding: 5px 8px; background: var(--surface); color: var(--text-muted); }
   .view-btn.active { background: var(--text); color: var(--bg); }
 
-  /* Catalog Grid */
   .catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .catalog-grid.one-col { grid-template-columns: 1fr; }
   @media (min-width: 720px) { .catalog-grid:not(.one-col) { grid-template-columns: repeat(4, 1fr); } }
@@ -229,137 +159,79 @@
   .cat-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cat-price { font-size: 13.5px; font-weight: 700; }
 
-  /* Floating Bottom Nav (iPhone Glassmorphism) */
   .bottom-nav {
     position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
     z-index: 45; width: calc(100% - 28px); max-width: 420px;
     background: var(--glass); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     border: 1px solid var(--glass-border); box-shadow: var(--shadow);
-    border-radius: 99px; padding: 6px 8px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+    border-radius: 99px; padding: 6px 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; padding: 6px 2px; border-radius: 99px;
-    font-size: 10px; font-weight: 600; color: var(--text-muted); position: relative;
+    gap: 2px; padding: 6px 2px; border-radius: 99px; font-size: 10px; font-weight: 600; color: var(--text-muted); position: relative;
   }
   .nav-item.active { background: var(--surface-2); color: var(--text); }
 
-  /* Floating Chat FAB */
   .chat-fab {
-    position: fixed; right: 16px; bottom: 84px; z-index: 44;
-    width: 48px; height: 48px; border-radius: 50%;
-    background: var(--text); color: var(--bg);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    position: fixed; right: 16px; bottom: 84px; z-index: 44; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--text); color: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* Drawers & Modals */
-  .overlay {
-    position: fixed; inset: 0; z-index: 60;
-    background: rgba(0,0,0,0.52); backdrop-filter: blur(4px);
-    display: none; pointer-events: none;
-  }
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.52); backdrop-filter: blur(4px); display: none; pointer-events: none; }
   .overlay.open { display: flex; pointer-events: auto; }
   .overlay.center { align-items: center; justify-content: center; padding: 16px; }
   .overlay.right { justify-content: flex-end; }
   .overlay.left { justify-content: flex-start; }
   .overlay.bottom { align-items: flex-end; justify-content: center; }
 
-  .drawer {
-    width: 100%; max-width: 360px; height: 100%;
-    background: var(--surface); display: flex; flex-direction: column;
-    overflow: hidden;
-  }
-  .modal-box {
-    width: 100%; max-width: 440px; max-height: 90vh;
-    background: var(--surface); border-radius: 16px;
-    display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-  }
+  .drawer { width: 100%; max-width: 360px; height: 100%; background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+  .modal-box { width: 100%; max-width: 440px; max-height: 90vh; background: var(--surface); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.28); }
   .modal-box.auth-box { border-radius: 6px; padding: 26px 24px 28px; }
-  .sheet-box {
-    width: 100%; max-width: 520px; max-height: 88vh;
-    background: var(--surface); border-radius: 22px 22px 0 0;
-    display: flex; flex-direction: column; overflow: hidden;
-  }
-  .panel-head {
-    padding: 14px 16px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
+  .sheet-box { width: 100%; max-width: 520px; max-height: 88vh; background: var(--surface); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+  .panel-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .panel-title { font-size: 16px; font-weight: 700; }
   .panel-body { padding: 16px; overflow-y: auto; flex: 1; }
   .panel-foot { padding: 14px 16px; border-top: 1px solid var(--border); background: var(--surface); }
 
-  /* Full-Page Product Detail */
-  .detail-page {
-    position: fixed; inset: 0; z-index: 55;
-    background: var(--bg); display: none; flex-direction: column;
-    overflow: hidden;
-  }
+  .detail-page { position: fixed; inset: 0; z-index: 55; background: var(--bg); display: none; flex-direction: column; overflow: hidden; }
   .detail-page.open { display: flex; }
   .detail-scroll { flex: 1; overflow-y: auto; padding-bottom: 96px; }
   .gallery-wrap { position: relative; aspect-ratio: 4/5; max-height: 520px; width: 100%; background: var(--surface-2); overflow: hidden; }
   .gallery-wrap img { width: 100%; height: 100%; object-fit: cover; }
-  .gal-arrow {
-    position: absolute; top: 50%; transform: translateY(-50%);
-    width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(255,255,255,0.85); color: #18181b;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .gal-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.85); color: #18181b; display: flex; align-items: center; justify-content: center; }
   .gal-arrow.prev { left: 12px; }
   .gal-arrow.next { right: 12px; }
-  .gal-counter {
-    position: absolute; bottom: 12px; right: 12px;
-    background: rgba(0,0,0,0.68); color: #fff;
-    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px;
-  }
+  .gal-counter { position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.68); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
   .thumb-strip { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); }
   .thumb-item { width: 56px; height: 70px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; flex-shrink: 0; opacity: 0.65; }
   .thumb-item.active { border-color: var(--text); opacity: 1; }
   .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
   .detail-content { max-width: 680px; margin: 0 auto; padding: 16px; }
   .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .size-tile {
-    padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--surface); font-size: 13px; font-weight: 700; text-align: center;
-  }
+  .size-tile { padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 700; text-align: center; }
   .size-tile.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .detail-sticky {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 56;
-    background: var(--glass); backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border); padding: 12px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  }
+  .detail-sticky { position: fixed; bottom: 0; left: 0; right: 0; z-index: 56; background: var(--glass); backdrop-filter: blur(18px); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-  /* Forms & Buttons */
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
-  .input, .select, .textarea {
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--surface-2);
-    font-size: 13.5px; outline: none;
-  }
+  .input, .select, .textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13.5px; outline: none; }
   .auth-input-wrap { position: relative; margin-bottom: 14px; }
-  .auth-input {
-    width: 100%; padding: 13px 40px 13px 14px;
-    border: 1px solid #d4d4d8; background: transparent;
-    font-size: 14px; outline: none; border-radius: 0;
-  }
+  .auth-input { width: 100%; padding: 13px 40px 13px 14px; border: 1px solid #d4d4d8; background: transparent; font-size: 14px; outline: none; border-radius: 0; }
   [data-theme="dark"] .auth-input { border-color: #3f3f46; }
   .auth-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
   .btn-primary { background: var(--text); color: var(--bg); }
   .btn-accent { background: var(--accent); color: #fff; }
   .btn-outline { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
   .btn-full { width: 100%; }
   .btn-auth { width: 100%; padding: 14px; background: #262626; color: #fff; font-size: 14px; font-weight: 600; border-radius: 0; }
   [data-theme="dark"] .btn-auth { background: #f4f4f5; color: #18181b; }
+  .btn-google {
+    width: 100%; padding: 12px; margin-top: 10px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
 
-  /* Chat */
   .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
   .msg-row { display: flex; flex-direction: column; max-width: 82%; }
   .msg-row.customer { align-self: flex-end; align-items: flex-end; }
@@ -373,23 +245,17 @@
   .faq-chip { padding: 6px 11px; border-radius: 99px; border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; white-space: nowrap; background: var(--surface-2); }
   .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface); }
 
-  /* Side Menu */
   .menu-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .menu-row {
-    width: 100%; display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-  }
+  .menu-row { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
   .menu-row:active { background: var(--surface-2); }
   .seg-ctrl { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
   .seg-btn { padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
   .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
 
-  /* Toast */
   .toast {
     position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-16px);
-    z-index: 90; background: #18181b; color: #fff;
-    padding: 9px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
-    opacity: 0; pointer-events: none; transition: all .22s;
+    z-index: 90; background: #18181b; color: #fff; padding: 9px 16px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all .22s;
     box-shadow: 0 8px 24px rgba(0,0,0,0.22); white-space: nowrap;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -421,9 +287,7 @@
 
 <div class="search-bar hidden" id="searchBar">
   <input type="text" class="search-input" id="searchInput" placeholder="Search HEYSIS products...">
-  <button class="icon-btn" data-action="clear-search" aria-label="Close">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-  </button>
+  <button class="icon-btn" data-action="clear-search" aria-label="Close">✕</button>
 </div>
 
 <div class="host-bar hidden" id="hostBar">
@@ -464,18 +328,15 @@
         </button>
       </div>
     </div>
-
     <div class="filter-bar" id="filterBar"></div>
     <div class="catalog-grid" id="catalogGrid"></div>
   </section>
 </main>
 
-<!-- Floating Chat Button -->
 <button class="chat-fab" data-action="open-chat" aria-label="Support Chat">
   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
 </button>
 
-<!-- Bottom Glass Nav -->
 <nav class="bottom-nav">
   <button class="nav-item active" data-action="go-home">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -500,20 +361,13 @@
   </button>
 </nav>
 
-<!-- Full-Page Product Detail -->
 <div class="detail-page" id="detailPage">
   <div class="panel-head" style="background:var(--surface);">
-    <button class="icon-btn" data-action="close-detail" aria-label="Back">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-    </button>
+    <button class="icon-btn" data-action="close-detail" aria-label="Back">←</button>
     <div class="panel-title" id="detailHeaderTitle">HEYSIS</div>
     <div style="display:flex;gap:6px;">
-      <button class="icon-btn" data-action="detail-wish" id="detailWishBtn">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      </button>
-      <button class="icon-btn" data-action="open-bag">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
-      </button>
+      <button class="icon-btn" data-action="detail-wish" id="detailWishBtn">♡</button>
+      <button class="icon-btn" data-action="open-bag">🛍</button>
     </div>
   </div>
   <div class="detail-scroll" id="detailBody"></div>
@@ -526,14 +380,11 @@
   </div>
 </div>
 
-<!-- Side Menu Drawer -->
 <div class="overlay left" id="menuOverlay" data-close="menuOverlay">
   <div class="drawer" onclick="event.stopPropagation()">
     <div class="panel-head">
       <div class="brand-title" style="font-size:17px;" id="menuBrandTitle">HEYSIS</div>
-      <button class="icon-btn" data-action="close-overlay" data-target="menuOverlay">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <button class="icon-btn" data-action="close-overlay" data-target="menuOverlay">✕</button>
     </div>
     <div class="panel-body">
       <div class="menu-section" id="menuAccountCard"></div>
@@ -566,12 +417,10 @@
   </div>
 </div>
 
-<!-- Auth Modal (Login / Register / Reset / Profile) -->
 <div class="overlay center" id="authOverlay" data-close="authOverlay">
   <div class="modal-box auth-box" onclick="event.stopPropagation()" id="authBox"></div>
 </div>
 
-<!-- Bag Drawer -->
 <div class="overlay right" id="bagOverlay" data-close="bagOverlay">
   <div class="drawer" onclick="event.stopPropagation()">
     <div class="panel-head">
@@ -583,7 +432,6 @@
   </div>
 </div>
 
-<!-- Wishlist Drawer -->
 <div class="overlay right" id="wishOverlay" data-close="wishOverlay">
   <div class="drawer" onclick="event.stopPropagation()">
     <div class="panel-head">
@@ -594,7 +442,6 @@
   </div>
 </div>
 
-<!-- Support Chat Sheet -->
 <div class="overlay bottom" id="chatOverlay" data-close="chatOverlay">
   <div class="sheet-box" style="height:82vh;" onclick="event.stopPropagation()">
     <div class="panel-head">
@@ -630,14 +477,11 @@
         <input type="file" id="chatPhotoInput" accept="image/*" class="hidden">
       </label>
       <input type="text" class="search-input" id="chatInput" placeholder="Write a message...">
-      <button class="icon-btn" style="background:var(--text);color:var(--bg);border-color:var(--text);" data-action="send-chat">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
+      <button class="icon-btn" style="background:var(--text);color:var(--bg);border-color:var(--text);" data-action="send-chat">➤</button>
     </div>
   </div>
 </div>
 
-<!-- Generic Modal (Product Editor / Discounts / Store Info / Admins / Filter Picker) -->
 <div class="overlay center" id="genericOverlay" data-close="genericOverlay">
   <div class="modal-box" onclick="event.stopPropagation()">
     <div class="panel-head">
@@ -653,11 +497,17 @@
 
 <script>
 (function(){
-  // ⬇️ ဒီ ၂ ကြောင်းမှာ ကိုယ့် Gmail အစစ်နဲ့ Password ပြောင်းထည့်ပါ
-  const HOST_EMAIL = 'sawaunglinhtoo4@gmail.com';
-  const HOST_PASS  = 'pyuelay99';
+  // ⬇️ ဒီ ၃ ကြောင်းကို ကိုယ့်အချက်အလက်အစစ်နဲ့ ပြောင်းထည့်ပါ
+  const HOST_EMAIL        = 'sawaunglinhtoo4@gmail.com';
+  const HOST_PASS         = 'pyuelay99';
+  const SUPABASE_URL      = 'https://sblkedlhrfsphojmrwis.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_cLWdVY9SZRL809NPPjAP1w_q5IxzNyl';
 
-  const STORAGE_KEY = 'heysis_store_v2';
+  const sb = (window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  const STORAGE_KEY = 'heysis_store_v3';
   const I18N = {
     en: {
       featured_drop: 'FEATURED DROP', new_arrivals: 'NEW ARRIVALS', view_all: 'View All →',
@@ -687,19 +537,12 @@
       freeShip: 100000,
       phone: '09-777-888-999'
     },
-    lang: 'en',
-    theme: 'light',
-    hostMode: false,
-    autoReply: true,
-    autoReplySent: false,
+    lang: 'en', theme: 'light', hostMode: false, autoReply: true, autoReplySent: false,
     adminEmails: [],
     colors: [
-      { name: 'White', hex: '#f8fafc' },
-      { name: 'Black', hex: '#18181b' },
-      { name: 'Charcoal', hex: '#3f3f46' },
-      { name: 'Cream', hex: '#efe8d8' },
-      { name: 'Olive', hex: '#4d5d43' },
-      { name: 'Navy', hex: '#1e293b' }
+      { name: 'White', hex: '#f8fafc' }, { name: 'Black', hex: '#18181b' },
+      { name: 'Charcoal', hex: '#3f3f46' }, { name: 'Cream', hex: '#efe8d8' },
+      { name: 'Olive', hex: '#4d5d43' }, { name: 'Navy', hex: '#1e293b' }
     ],
     products: [
       {
@@ -758,16 +601,11 @@
       { username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' },
       { username: 'member', email: 'member@heysis.com', pass: '123456', role: 'member' }
     ],
-    currentUser: null,
-    bag: [],
-    wishlist: [],
-    orders: [],
-    chat: [
-      { sender: 'host', name: 'HEYSIS', text: 'Welcome to HEYSIS. How can we assist you with sizing, stock, or delivery today?', time: 'Just now' }
-    ]
+    currentUser: null, bag: [], wishlist: [], orders: [],
+    chat: [{ sender: 'host', name: 'HEYSIS', text: 'Welcome to HEYSIS. How can we assist you with sizing, stock, or delivery today?', time: 'Just now' }]
   };
 
-  let state = loadState();
+  let state = loadLocal();
   let filter = { cat: 'ALL', size: 'ALL', color: 'ALL', sort: 'featured', search: '', cols: 2 };
   let detailState = { id: null, color: null, size: null, imgIdx: 0, gift: false };
   let cardColorMap = {};
@@ -775,12 +613,11 @@
   let authMode = 'login';
   let editDraft = null;
 
-  function loadState() {
+  function loadLocal() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        const merged = Object.assign({}, structuredClone(DEFAULT_DATA), parsed);
+        const merged = Object.assign({}, structuredClone(DEFAULT_DATA), JSON.parse(raw));
         if (!merged.users.some(u => u.email.toLowerCase() === HOST_EMAIL.toLowerCase())) {
           merged.users.unshift({ username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' });
         }
@@ -789,9 +626,110 @@
     } catch (e) {}
     return structuredClone(DEFAULT_DATA);
   }
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // Supabase Sync Helpers
+  function mapProdFromDB(r) {
+    return {
+      id: r.id, title: r.title, category: r.category || 'TOPS', subtitle: r.subtitle || '',
+      desc: r.description || '', price: r.price || 0, discount: r.discount || 0,
+      stock: r.stock || 0, badge: r.badge || '', isNew: !!r.is_new,
+      sizes: r.sizes || ['S','M','L','XL'], colors: r.colors || ['Black'],
+      imagesByColor: r.images_by_color || {}
+    };
   }
+  function mapProdToDB(p) {
+    return {
+      id: p.id, title: p.title, category: p.category, subtitle: p.subtitle || '',
+      description: p.desc || '', price: p.price, discount: p.discount || 0,
+      stock: p.stock || 0, badge: p.badge || '', is_new: !!p.isNew,
+      sizes: p.sizes, colors: p.colors, images_by_color: p.imagesByColor || {}
+    };
+  }
+  async function syncConfig() {
+    if (!sb) return;
+    await sb.from('heysis_config').upsert({ id: 'main', data: { store: state.store, colors: state.colors, autoReply: state.autoReply } });
+  }
+  async function syncProduct(p) {
+    if (!sb) return;
+    await sb.from('heysis_products').upsert(mapProdToDB(p));
+  }
+  async function deleteProductDB(id) {
+    if (!sb) return;
+    await sb.from('heysis_products').delete().eq('id', id);
+  }
+  async function syncUser(u) {
+    if (!sb) return;
+    await sb.from('heysis_users').upsert({ email: u.email.toLowerCase(), username: u.username, pass: u.pass, role: u.role });
+  }
+  async function syncAdminDB(email, add) {
+    if (!sb) return;
+    if (add) await sb.from('heysis_admins').upsert({ email: email.toLowerCase() });
+    else await sb.from('heysis_admins').delete().eq('email', email.toLowerCase());
+  }
+  async function syncOrderDB(o) {
+    if (!sb) return;
+    await sb.from('heysis_orders').insert({
+      id: String(o.id), user_email: state.currentUser ? state.currentUser.email : 'guest',
+      items: o.items || [], item_count: o.count, total: o.total, status: 'pending'
+    });
+  }
+  async function syncChatDB(m) {
+    if (!sb) return;
+    await sb.from('heysis_chat').insert({ sender: m.sender, name: m.name, text: m.text || '', img: m.img || '', time_label: m.time || '' });
+  }
+
+  async function initSupabase() {
+    if (!sb) return;
+    try {
+      const [cfgRes, prodRes, userRes, admRes, ordRes, chatRes] = await Promise.all([
+        sb.from('heysis_config').select('*').eq('id', 'main').maybeSingle(),
+        sb.from('heysis_products').select('*').order('created_at', { ascending: false }),
+        sb.from('heysis_users').select('*'),
+        sb.from('heysis_admins').select('*'),
+        sb.from('heysis_orders').select('*').order('created_at', { ascending: false }).limit(30),
+        sb.from('heysis_chat').select('*').order('id', { ascending: true }).limit(80)
+      ]);
+      if (cfgRes.data && cfgRes.data.data) {
+        const d = cfgRes.data.data;
+        if (d.store) state.store = Object.assign(state.store, d.store);
+        if (d.colors) state.colors = d.colors;
+        if (typeof d.autoReply === 'boolean') state.autoReply = d.autoReply;
+      } else { syncConfig(); }
+
+      if (prodRes.data && prodRes.data.length) {
+        state.products = prodRes.data.map(mapProdFromDB);
+      } else {
+        for (const p of state.products) await syncProduct(p);
+      }
+      if (userRes.data && userRes.data.length) {
+        state.users = userRes.data.map(u => ({ username: u.username, email: u.email, pass: u.pass, role: u.role }));
+        if (!state.users.some(u => u.email.toLowerCase() === HOST_EMAIL.toLowerCase())) {
+          state.users.unshift({ username: 'heysis_host', email: HOST_EMAIL, pass: HOST_PASS, role: 'host' });
+        }
+      }
+      if (admRes.data) state.adminEmails = admRes.data.map(a => a.email);
+      if (ordRes.data) state.orders = ordRes.data.map(o => ({ id: o.id, count: o.item_count, total: o.total }));
+      if (chatRes.data && chatRes.data.length) {
+        state.chat = chatRes.data.map(m => ({ sender: m.sender, name: m.name, text: m.text, img: m.img, time: m.time_label }));
+      }
+
+      // Check Google OAuth Session
+      const { data: sess } = await sb.auth.getSession();
+      if (sess && sess.session && sess.session.user) {
+        const gu = sess.session.user;
+        const em = (gu.email || '').toLowerCase();
+        const uname = (gu.user_metadata && gu.user_metadata.full_name) ? gu.user_metadata.full_name.replace(/\s+/g, '_').toLowerCase() : em.split('@')[0];
+        const role = getRole(em);
+        const uObj = { username: uname, email: em, pass: 'google_oauth', role };
+        state.currentUser = uObj;
+        state.hostMode = (role === 'host' || role === 'admin');
+        if (!state.users.some(x => x.email.toLowerCase() === em)) { state.users.push(uObj); syncUser(uObj); }
+      }
+      saveState(); renderAll();
+    } catch (err) { console.error('Supabase init error:', err); }
+  }
+
   function getRole(email) {
     const em = (email || '').toLowerCase();
     if (em === HOST_EMAIL.toLowerCase()) return 'host';
@@ -801,10 +739,7 @@
   function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
   function fmtPrice(n) { return Number(n || 0).toLocaleString() + ' ' + t('ks'); }
   function finalPrice(p) { return Math.round(p.price * (1 - (p.discount || 0) / 100)); }
-  function getHex(name) {
-    const c = state.colors.find(x => x.name.toLowerCase() === String(name).toLowerCase());
-    return c ? c.hex : '#71717a';
-  }
+  function getHex(name) { const c = state.colors.find(x => x.name.toLowerCase() === String(name).toLowerCase()); return c ? c.hex : '#71717a'; }
   function getImages(p, color) {
     const map = p.imagesByColor || {};
     if (color && map[color] && map[color].length) return map[color];
@@ -813,10 +748,8 @@
   }
   function toast(msg) {
     const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
   function openOverlay(id) { document.getElementById(id).classList.add('open'); }
   function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
@@ -829,7 +762,6 @@
     document.getElementById('menuBrandTitle').textContent = state.store.name;
     document.getElementById('chatTitle').textContent = state.store.name + ' Support';
     document.title = state.store.name + ' — ' + state.store.subtitle;
-
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
 
     const role = state.currentUser ? getRole(state.currentUser.email) : 'member';
@@ -850,27 +782,16 @@
 
     const bagQty = state.bag.reduce((s, i) => s + i.qty, 0);
     const bBadge = document.getElementById('bagCountBadge');
-    bBadge.textContent = bagQty;
-    bBadge.classList.toggle('hidden', bagQty === 0);
+    bBadge.textContent = bagQty; bBadge.classList.toggle('hidden', bagQty === 0);
 
-    renderMenuAccount();
-    renderEditorial();
-    renderFilters();
-    renderCatalog();
+    renderMenuAccount(); renderEditorial(); renderFilters(); renderCatalog();
   }
 
   function renderMenuAccount() {
     const box = document.getElementById('menuAccountCard');
     if (state.currentUser) {
       const roleTag = state.currentUser.role !== 'member' ? ` · <span style="color:var(--accent);text-transform:uppercase;">${state.currentUser.role}</span>` : '';
-      box.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;">
-          <div>
-            <div style="font-size:14px;font-weight:700;">@${state.currentUser.username}${roleTag}</div>
-            <div style="font-size:11.5px;color:var(--text-muted);">${state.currentUser.email}</div>
-          </div>
-          <button class="host-chip" data-action="open-account">Profile</button>
-        </div>`;
+      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;"><div><div style="font-size:14px;font-weight:700;">@${state.currentUser.username}${roleTag}</div><div style="font-size:11.5px;color:var(--text-muted);">${state.currentUser.email}</div></div><button class="host-chip" data-action="open-account">Profile</button></div>`;
     } else {
       box.innerHTML = `<button class="btn btn-primary btn-full" data-action="open-account">Sign In / Register</button>`;
     }
@@ -895,33 +816,19 @@
               </div>
               <span class="pill-badge stock">${p.stock} ${t('left')}</span>
             </div>
-            <button class="wish-fab ${wished ? 'active' : ''}" data-action="toggle-wish" data-id="${p.id}" aria-label="Save">
+            <button class="wish-fab ${wished ? 'active' : ''}" data-action="toggle-wish" data-id="${p.id}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="${wished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             </button>
-            ${state.hostMode ? `
-              <div class="host-card-actions">
-                <button class="host-mini-btn" data-action="edit-product" data-id="${p.id}" title="Edit">✎</button>
-                <button class="host-mini-btn del" data-action="delete-product" data-id="${p.id}" title="Delete">✕</button>
-              </div>` : ''}
+            ${state.hostMode ? `<div class="host-card-actions"><button class="host-mini-btn" data-action="edit-product" data-id="${p.id}">✎</button><button class="host-mini-btn del" data-action="delete-product" data-id="${p.id}">✕</button></div>` : ''}
           </div>
           <div class="ed-body">
             <div class="ed-top">
               <span class="ed-cat">${p.category}</span>
-              <div class="swatches">
-                ${p.colors.map(c => `<button class="swatch ${c === activeColor ? 'active' : ''}" style="background:${getHex(c)}" data-action="card-color" data-id="${p.id}" data-color="${c}" title="${c}"></button>`).join('')}
-              </div>
+              <div class="swatches">${p.colors.map(c => `<button class="swatch ${c === activeColor ? 'active' : ''}" style="background:${getHex(c)}" data-action="card-color" data-id="${p.id}" data-color="${c}"></button>`).join('')}</div>
             </div>
             <div class="ed-title" data-action="open-detail" data-id="${p.id}">${p.title}</div>
-            <div class="price-row">
-              <span class="price-now">${fmtPrice(fp)}</span>
-              ${p.discount > 0 ? `<span class="price-old">${fmtPrice(p.price)}</span>` : ''}
-            </div>
-            <div class="quick-add-row">
-              <span class="qa-label">${t('quick_add')}</span>
-              <div class="qa-sizes">
-                ${p.sizes.map(s => `<button class="qa-btn" data-action="quick-add" data-id="${p.id}" data-size="${s}">${s}</button>`).join('')}
-              </div>
-            </div>
+            <div class="price-row"><span class="price-now">${fmtPrice(fp)}</span>${p.discount > 0 ? `<span class="price-old">${fmtPrice(p.price)}</span>` : ''}</div>
+            <div class="quick-add-row"><span class="qa-label">${t('quick_add')}</span><div class="qa-sizes">${p.sizes.map(s => `<button class="qa-btn" data-action="quick-add" data-id="${p.id}" data-size="${s}">${s}</button>`).join('')}</div></div>
           </div>
         </article>`;
     }).join('');
@@ -934,8 +841,7 @@
       <button class="filter-pill ${filter.cat !== 'ALL' ? 'active' : ''}" data-action="open-filter" data-type="cat">Category: ${filter.cat} ▾</button>
       <button class="filter-pill ${filter.size !== 'ALL' ? 'active' : ''}" data-action="open-filter" data-type="size">Size: ${filter.size} ▾</button>
       <button class="filter-pill ${filter.color !== 'ALL' ? 'active' : ''}" data-action="open-filter" data-type="color">Color: ${filter.color} ▾</button>
-      <button class="filter-pill" data-action="open-filter" data-type="sort">Sort ▾</button>
-    `;
+      <button class="filter-pill" data-action="open-filter" data-type="sort">Sort ▾</button>`;
   }
 
   function matchSearch(p) {
@@ -967,11 +873,7 @@
           <div class="cat-media">
             <img src="${img}" alt="${p.title}">
             ${p.discount > 0 ? `<span class="pill-badge disc" style="position:absolute;top:8px;left:8px;">-${p.discount}%</span>` : ''}
-            ${state.hostMode ? `
-              <div class="host-card-actions">
-                <button class="host-mini-btn" data-action="edit-product" data-id="${p.id}">✎</button>
-                <button class="host-mini-btn del" data-action="delete-product" data-id="${p.id}">✕</button>
-              </div>` : ''}
+            ${state.hostMode ? `<div class="host-card-actions"><button class="host-mini-btn" data-action="edit-product" data-id="${p.id}">✎</button><button class="host-mini-btn del" data-action="delete-product" data-id="${p.id}">✕</button></div>` : ''}
           </div>
           <div class="cat-highlight">${p.badge || p.category}</div>
           <div class="cat-title">${p.title}</div>
@@ -1000,17 +902,11 @@
     document.getElementById('detailStickyPrice').textContent = fmtPrice(fp);
     document.getElementById('detailWishBtn').style.color = wished ? '#dc2626' : 'var(--text)';
     document.getElementById('detailBody').innerHTML = `
-      <div class="gallery-wrap" id="galSwipe">
+      <div class="gallery-wrap">
         <img src="${imgs[detailState.imgIdx]}" alt="${p.title}">
-        ${imgs.length > 1 ? `
-          <button class="gal-arrow prev" data-action="gal-nav" data-dir="-1">‹</button>
-          <button class="gal-arrow next" data-action="gal-nav" data-dir="1">›</button>
-          <span class="gal-counter">${detailState.imgIdx + 1} / ${imgs.length}</span>` : ''}
+        ${imgs.length > 1 ? `<button class="gal-arrow prev" data-action="gal-nav" data-dir="-1">‹</button><button class="gal-arrow next" data-action="gal-nav" data-dir="1">›</button><span class="gal-counter">${detailState.imgIdx + 1} / ${imgs.length}</span>` : ''}
       </div>
-      ${imgs.length > 1 ? `
-        <div class="thumb-strip">
-          ${imgs.map((src, i) => `<button class="thumb-item ${i === detailState.imgIdx ? 'active' : ''}" data-action="gal-set" data-idx="${i}"><img src="${src}"></button>`).join('')}
-        </div>` : ''}
+      ${imgs.length > 1 ? `<div class="thumb-strip">${imgs.map((src, i) => `<button class="thumb-item ${i === detailState.imgIdx ? 'active' : ''}" data-action="gal-set" data-idx="${i}"><img src="${src}"></button>`).join('')}</div>` : ''}
       <div class="detail-content">
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           ${p.badge ? `<span class="pill-badge">${p.badge}</span>` : ''}
@@ -1018,36 +914,22 @@
           <span class="pill-badge stock">${p.stock} ${t('left')}</span>
         </div>
         <h1 style="font-size:22px;font-weight:700;margin-bottom:6px;">${p.title}</h1>
-        <div class="price-row">
-          <span class="price-now" style="font-size:20px;">${fmtPrice(finalPrice(p))}</span>
-          ${p.discount > 0 ? `<span class="price-old">${fmtPrice(p.price)}</span>` : ''}
-        </div>
+        <div class="price-row"><span class="price-now" style="font-size:20px;">${fmtPrice(finalPrice(p))}</span>${p.discount > 0 ? `<span class="price-old">${fmtPrice(p.price)}</span>` : ''}</div>
         <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px;">${p.desc || p.subtitle}</p>
-
         <div style="margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;">
-            <span>COLOR</span><span style="color:var(--accent);">${detailState.color}</span>
-          </div>
-          <div class="swatches" style="gap:10px;">
-            ${p.colors.map(c => `<button class="swatch ${c === detailState.color ? 'active' : ''}" style="width:26px;height:26px;background:${getHex(c)}" data-action="detail-color" data-color="${c}"></button>`).join('')}
-          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;"><span>COLOR</span><span style="color:var(--accent);">${detailState.color}</span></div>
+          <div class="swatches" style="gap:10px;">${p.colors.map(c => `<button class="swatch ${c === detailState.color ? 'active' : ''}" style="width:26px;height:26px;background:${getHex(c)}" data-action="detail-color" data-color="${c}"></button>`).join('')}</div>
         </div>
-
         <div style="margin-bottom:16px;">
           <div style="font-size:12px;font-weight:700;">SIZE</div>
-          <div class="size-grid">
-            ${p.sizes.map(s => `<button class="size-tile ${s === detailState.size ? 'active' : ''}" data-action="detail-size" data-size="${s}">${s}</button>`).join('')}
-          </div>
+          <div class="size-grid">${p.sizes.map(s => `<button class="size-tile ${s === detailState.size ? 'active' : ''}" data-action="detail-size" data-size="${s}">${s}</button>`).join('')}</div>
         </div>
-
         <label style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:14px;cursor:pointer;">
           <span style="font-size:13px;font-weight:600;">Luxury Gift Box (+3,000 ${t('ks')})</span>
           <input type="checkbox" ${detailState.gift ? 'checked' : ''} data-action="detail-gift">
         </label>
-
         <button class="btn btn-outline btn-full" data-action="chat-about-item">${t('chat_item')}</button>
-      </div>
-    `;
+      </div>`;
   }
 
   function addToBag(p, color, size, gift) {
@@ -1055,8 +937,7 @@
     const existing = state.bag.find(i => i.key === key);
     if (existing) existing.qty++;
     else state.bag.push({ key, id: p.id, title: p.title, color, size, gift: !!gift, unitPrice: finalPrice(p) + (gift ? 3000 : 0), img: getImages(p, color)[0], qty: 1 });
-    saveState(); renderAll();
-    toast(`Added ${p.title} (${size})`);
+    saveState(); renderAll(); toast(`Added ${p.title} (${size})`);
   }
 
   function renderBag() {
@@ -1064,8 +945,7 @@
     const foot = document.getElementById('bagFoot');
     if (!state.bag.length) {
       body.innerHTML = `<div style="text-align:center;padding:40px 10px;color:var(--text-muted);">${t('empty_bag')}</div>`;
-      foot.innerHTML = '';
-      return;
+      foot.innerHTML = ''; return;
     }
     const subtotal = state.bag.reduce((s, i) => s + i.unitPrice * i.qty, 0);
     const ship = subtotal >= state.store.freeShip ? 0 : 3000;
@@ -1094,10 +974,7 @@
     document.getElementById('wishBody').innerHTML = items.length ? items.map(p => `
       <div style="display:flex;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);align-items:center;">
         <img src="${getImages(p, p.colors[0])[0]}" style="width:58px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;" data-action="open-detail" data-id="${p.id}">
-        <div style="flex:1;">
-          <div style="font-size:13px;font-weight:700;" data-action="open-detail" data-id="${p.id}">${p.title}</div>
-          <div style="font-size:12.5px;font-weight:700;color:var(--accent);">${fmtPrice(finalPrice(p))}</div>
-        </div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:700;" data-action="open-detail" data-id="${p.id}">${p.title}</div><div style="font-size:12.5px;font-weight:700;color:var(--accent);">${fmtPrice(finalPrice(p))}</div></div>
         <button class="icon-btn" data-action="toggle-wish" data-id="${p.id}">✕</button>
       </div>`).join('') : `<div style="text-align:center;padding:40px 10px;color:var(--text-muted);">No saved items yet.</div>`;
   }
@@ -1117,18 +994,16 @@
         <button class="btn-auth" data-action="logout">Log out</button>`;
       return;
     }
+    const googleBtn = sb ? `<button class="btn-google" data-action="google-login"><svg width="16" height="16" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>Continue with Google</button>` : '';
     if (authMode === 'login') {
       box.innerHTML = `
         <div style="display:flex;justify-content:flex-end;"><button data-action="close-overlay" data-target="authOverlay" style="font-size:20px;">✕</button></div>
         <h2 style="text-align:center;font-size:26px;font-weight:500;margin:4px 0 22px;">Login</h2>
         <div class="auth-input-wrap"><input class="auth-input" id="loginUser" placeholder="Username or email address *"></div>
-        <div class="auth-input-wrap">
-          <input class="auth-input" id="loginPass" type="password" placeholder="Password *">
-          <button class="auth-eye" data-action="toggle-pass" data-target="loginPass">👁</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);margin-bottom:10px;"><input type="checkbox" checked> Remember me</label>
+        <div class="auth-input-wrap"><input class="auth-input" id="loginPass" type="password" placeholder="Password *"><button class="auth-eye" data-action="toggle-pass" data-target="loginPass">👁</button></div>
         <button style="font-size:13px;margin-bottom:18px;display:block;" data-action="auth-mode" data-mode="reset">Lost your password?</button>
         <button class="btn-auth" data-action="do-login">Log in</button>
+        ${googleBtn}
         <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:18px;">Not a member? <button style="font-weight:600;color:var(--text);" data-action="auth-mode" data-mode="register">Register</button></div>`;
     } else if (authMode === 'register') {
       box.innerHTML = `
@@ -1136,11 +1011,9 @@
         <h2 style="text-align:center;font-size:26px;font-weight:500;margin:4px 0 22px;">Register</h2>
         <div class="auth-input-wrap"><input class="auth-input" id="regUser" placeholder="Username *"></div>
         <div class="auth-input-wrap"><input class="auth-input" id="regEmail" type="email" placeholder="Email address *"></div>
-        <div class="auth-input-wrap">
-          <input class="auth-input" id="regPass" type="password" placeholder="Password *">
-          <button class="auth-eye" data-action="toggle-pass" data-target="regPass">👁</button>
-        </div>
+        <div class="auth-input-wrap"><input class="auth-input" id="regPass" type="password" placeholder="Password *"><button class="auth-eye" data-action="toggle-pass" data-target="regPass">👁</button></div>
         <button class="btn-auth" data-action="do-register">Register</button>
+        ${googleBtn}
         <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:18px;">Already a member? <button style="font-weight:600;color:var(--text);" data-action="auth-mode" data-mode="login">Log in</button></div>`;
     } else {
       box.innerHTML = `
@@ -1162,10 +1035,7 @@
     box.innerHTML = state.chat.map(m => `
       <div class="msg-row ${m.sender}">
         <span class="msg-sender">${m.name}</span>
-        <div class="msg-bubble">
-          ${m.img ? `<img src="${m.img}" style="max-width:190px;border-radius:10px;margin-bottom:6px;">` : ''}
-          ${m.text || ''}
-        </div>
+        <div class="msg-bubble">${m.img ? `<img src="${m.img}" style="max-width:190px;border-radius:10px;margin-bottom:6px;">` : ''}${m.text || ''}</div>
         <span class="msg-time">${m.time}</span>
       </div>`).join('');
     box.scrollTop = box.scrollHeight;
@@ -1174,23 +1044,23 @@
   function pushChat(sender, text, img) {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const name = sender === 'host' ? state.store.name : (state.currentUser ? '@' + state.currentUser.username : 'GUEST');
-    state.chat.push({ sender, name, text, img, time });
+    const msg = { sender, name, text, img, time };
+    state.chat.push(msg); syncChatDB(msg);
     if (sender === 'customer' && state.autoReply && !state.autoReplySent) {
       state.autoReplySent = true;
-      state.chat.push({ sender: 'host', name: state.store.name, text: `Thank you for messaging ${state.store.name}. Our team has received your message and will reply personally shortly.`, time });
+      const autoMsg = { sender: 'host', name: state.store.name, text: `Thank you for messaging ${state.store.name}. Our team has received your message and will reply personally shortly.`, time };
+      state.chat.push(autoMsg); syncChatDB(autoMsg);
     }
     saveState(); renderChat();
   }
 
   function openProductEditor(id) {
-    const p = id ? structuredClone(state.products.find(x => x.id === id)) : {
+    editDraft = id ? structuredClone(state.products.find(x => x.id === id)) : {
       id: 'p_' + Date.now(), title: '', category: 'TOPS', subtitle: '', desc: '',
       price: 45000, discount: 0, stock: 5, badge: 'NEW', isNew: true,
       sizes: ['S','M','L','XL'], colors: ['Black'], imagesByColor: { Black: [] }
     };
-    editDraft = p;
-    renderProductEditor();
-    openOverlay('genericOverlay');
+    renderProductEditor(); openOverlay('genericOverlay');
   }
 
   function renderProductEditor() {
@@ -1204,28 +1074,16 @@
         <div class="field"><label>Discount (%)</label><input class="input" id="edDisc" type="number" min="0" max="90" value="${p.discount || 0}"></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="field"><label>Category</label>
-          <select class="select" id="edCat">
-            ${['TOPS','OUTERWEAR','BOTTOMS','ACCESSORIES'].map(c => `<option ${p.category===c?'selected':''}>${c}</option>`).join('')}
-          </select>
-        </div>
+        <div class="field"><label>Category</label><select class="select" id="edCat">${['TOPS','OUTERWEAR','BOTTOMS','ACCESSORIES'].map(c => `<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
         <div class="field"><label>Stock</label><input class="input" id="edStock" type="number" value="${p.stock}"></div>
       </div>
-      <div class="field"><label>Badge (e.g. NEW / BEST SELLER)</label><input class="input" id="edBadge" value="${p.badge || ''}"></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px;">
-        <input type="checkbox" id="edIsNew" ${p.isNew ? 'checked' : ''}> Show in NEW ARRIVALS
-      </label>
-      <div class="field">
-        <label>Sizes (comma separated)</label>
-        <input class="input" id="edSizes" value="${p.sizes.join(', ')}">
-      </div>
+      <div class="field"><label>Badge</label><input class="input" id="edBadge" value="${p.badge || ''}"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:14px;"><input type="checkbox" id="edIsNew" ${p.isNew ? 'checked' : ''}> Show in NEW ARRIVALS</label>
+      <div class="field"><label>Sizes (comma separated)</label><input class="input" id="edSizes" value="${p.sizes.join(', ')}"></div>
       <div class="field">
         <label>Colors</label>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          ${state.colors.map(c => `
-            <button type="button" class="host-chip ${p.colors.includes(c.name) ? 'primary' : ''}" data-action="ed-toggle-color" data-color="${c.name}">
-              <span style="width:10px;height:10px;border-radius:50%;background:${c.hex};border:1px solid #999;"></span>${c.name}
-            </button>`).join('')}
+          ${state.colors.map(c => `<button type="button" class="host-chip ${p.colors.includes(c.name) ? 'primary' : ''}" data-action="ed-toggle-color" data-color="${c.name}"><span style="width:10px;height:10px;border-radius:50%;background:${c.hex};border:1px solid #999;"></span>${c.name}</button>`).join('')}
         </div>
         <div style="display:flex;gap:6px;">
           <input type="color" id="newColorHex" value="#8b5cf6" style="width:38px;height:36px;border:none;background:none;">
@@ -1247,16 +1105,11 @@
                 </div>
               </div>
               <div style="display:flex;gap:6px;overflow-x:auto;">
-                ${imgs.map((src, idx) => `
-                  <div style="position:relative;width:54px;height:68px;flex-shrink:0;">
-                    <img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">
-                    <button type="button" data-action="ed-del-img" data-color="${c}" data-idx="${idx}" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;">✕</button>
-                  </div>`).join('')}
+                ${imgs.map((src, idx) => `<div style="position:relative;width:54px;height:68px;flex-shrink:0;"><img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;"><button type="button" data-action="ed-del-img" data-color="${c}" data-idx="${idx}" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;">✕</button></div>`).join('')}
               </div>
             </div>`;
         }).join('')}
-      </div>
-    `;
+      </div>`;
     const foot = document.getElementById('genericFoot');
     foot.classList.remove('hidden');
     foot.innerHTML = `<button class="btn btn-primary btn-full" data-action="save-product">Save Product</button>`;
@@ -1276,17 +1129,15 @@
     if (!editDraft.sizes.length) editDraft.sizes = ['Free'];
   }
 
-  // Unified Event Delegation
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const closeTarget = e.target.dataset && e.target.dataset.close;
     if (closeTarget && e.target.id === closeTarget) { closeOverlay(closeTarget); return; }
-
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const act = btn.dataset.action;
 
-    if (act === 'open-menu') { openOverlay('menuOverlay'); }
-    else if (act === 'close-overlay') { closeOverlay(btn.dataset.target); }
+    if (act === 'open-menu') openOverlay('menuOverlay');
+    else if (act === 'close-overlay') closeOverlay(btn.dataset.target);
     else if (act === 'go-home') { document.getElementById('detailPage').classList.remove('open'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     else if (act === 'scroll-catalog') { document.getElementById('detailPage').classList.remove('open'); document.getElementById('catalogSec').scrollIntoView({ behavior: 'smooth' }); }
     else if (act === 'toggle-search') { document.getElementById('searchBar').classList.toggle('hidden'); document.getElementById('searchInput').focus(); }
@@ -1300,14 +1151,12 @@
       const type = btn.dataset.type;
       document.getElementById('genericTitle').textContent = 'Filter: ' + type.toUpperCase();
       document.getElementById('genericFoot').classList.add('hidden');
-      let opts = [];
-      if (type === 'cat') opts = ['ALL','TOPS','OUTERWEAR','BOTTOMS','ACCESSORIES'];
-      else if (type === 'size') opts = ['ALL','S','M','L','XL','Free'];
-      else if (type === 'color') opts = ['ALL', ...state.colors.map(c => c.name)];
-      else if (type === 'sort') opts = [{v:'featured',l:'Featured'},{v:'low',l:'Price: Low to High'},{v:'high',l:'Price: High to Low'}];
+      let opts = type === 'cat' ? ['ALL','TOPS','OUTERWEAR','BOTTOMS','ACCESSORIES']
+        : type === 'size' ? ['ALL','S','M','L','XL','Free']
+        : type === 'color' ? ['ALL', ...state.colors.map(c => c.name)]
+        : [{v:'featured',l:'Featured'},{v:'low',l:'Price: Low to High'},{v:'high',l:'Price: High to Low'}];
       document.getElementById('genericBody').innerHTML = opts.map(o => {
-        const val = typeof o === 'string' ? o : o.v;
-        const lbl = typeof o === 'string' ? o : o.l;
+        const val = typeof o === 'string' ? o : o.v; const lbl = typeof o === 'string' ? o : o.l;
         return `<button class="menu-row" data-action="apply-filter" data-type="${type}" data-val="${val}"><span>${lbl}</span><span>${filter[type] === val ? '✓' : ''}</span></button>`;
       }).join('');
       openOverlay('genericOverlay');
@@ -1316,8 +1165,7 @@
     else if (act === 'card-color') { e.stopPropagation(); cardColorMap[btn.dataset.id] = btn.dataset.color; renderEditorial(); }
     else if (act === 'toggle-wish') {
       e.stopPropagation();
-      const id = btn.dataset.id;
-      const idx = state.wishlist.indexOf(id);
+      const id = btn.dataset.id, idx = state.wishlist.indexOf(id);
       if (idx > -1) state.wishlist.splice(idx, 1); else state.wishlist.push(id);
       saveState(); renderAll(); renderWishlist();
     }
@@ -1327,12 +1175,11 @@
       if (p) addToBag(p, cardColorMap[p.id] || p.colors[0] || 'Black', btn.dataset.size, false);
     }
     else if (act === 'open-detail') { openDetail(btn.dataset.id); closeOverlay('wishOverlay'); }
-    else if (act === 'close-detail') { document.getElementById('detailPage').classList.remove('open'); }
+    else if (act === 'close-detail') document.getElementById('detailPage').classList.remove('open');
     else if (act === 'gal-nav') {
       const p = state.products.find(x => x.id === detailState.id);
       const len = getImages(p, detailState.color).length;
-      detailState.imgIdx = (detailState.imgIdx + Number(btn.dataset.dir) + len) % len;
-      renderDetail();
+      detailState.imgIdx = (detailState.imgIdx + Number(btn.dataset.dir) + len) % len; renderDetail();
     }
     else if (act === 'gal-set') { detailState.imgIdx = Number(btn.dataset.idx); renderDetail(); }
     else if (act === 'detail-color') { detailState.color = btn.dataset.color; detailState.imgIdx = 0; renderDetail(); }
@@ -1349,58 +1196,48 @@
     }
     else if (act === 'chat-about-item') {
       const p = state.products.find(x => x.id === detailState.id);
-      if (p) {
-        chatRole = 'customer';
-        openOverlay('chatOverlay');
-        pushChat('customer', `Hi, is ${p.title} (${detailState.color}, Size ${detailState.size}) available?`, getImages(p, detailState.color)[0]);
-      }
+      if (p) { chatRole = 'customer'; openOverlay('chatOverlay'); pushChat('customer', `Hi, is ${p.title} (${detailState.color}, Size ${detailState.size}) available?`, getImages(p, detailState.color)[0]); }
     }
     else if (act === 'open-bag') { renderBag(); openOverlay('bagOverlay'); closeOverlay('menuOverlay'); }
     else if (act === 'open-wishlist') { renderWishlist(); openOverlay('wishOverlay'); closeOverlay('menuOverlay'); }
     else if (act === 'bag-qty') {
       const item = state.bag.find(i => i.key === btn.dataset.key);
-      if (item) {
-        item.qty += Number(btn.dataset.delta);
-        if (item.qty <= 0) state.bag = state.bag.filter(i => i.key !== item.key);
-        saveState(); renderAll(); renderBag();
-      }
+      if (item) { item.qty += Number(btn.dataset.delta); if (item.qty <= 0) state.bag = state.bag.filter(i => i.key !== item.key); saveState(); renderAll(); renderBag(); }
     }
     else if (act === 'checkout') {
       const total = state.bag.reduce((s, i) => s + i.unitPrice * i.qty, 0);
-      state.orders.unshift({ id: Math.floor(10000 + Math.random() * 90000), count: state.bag.reduce((s,i)=>s+i.qty,0), total });
-      state.bag = [];
+      const ord = { id: Math.floor(10000 + Math.random() * 90000), count: state.bag.reduce((s,i)=>s+i.qty,0), total, items: structuredClone(state.bag) };
+      state.orders.unshift(ord); syncOrderDB(ord); state.bag = [];
       saveState(); renderAll(); renderBag(); closeOverlay('bagOverlay');
       toast('Order placed! Thank you for shopping at ' + state.store.name);
     }
     else if (act === 'open-account') { closeOverlay('menuOverlay'); renderAuth(); openOverlay('authOverlay'); }
     else if (act === 'auth-mode') { authMode = btn.dataset.mode; renderAuth(); }
-    else if (act === 'toggle-pass') {
-      const inp = document.getElementById(btn.dataset.target);
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+    else if (act === 'toggle-pass') { const inp = document.getElementById(btn.dataset.target); inp.type = inp.type === 'password' ? 'text' : 'password'; }
+    else if (act === 'google-login') {
+      if (!sb) { toast('Supabase not configured'); return; }
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
     }
     else if (act === 'do-login') {
       const u = document.getElementById('loginUser').value.trim().toLowerCase();
       const pw = document.getElementById('loginPass').value;
       const found = state.users.find(x => (x.username.toLowerCase() === u || x.email.toLowerCase() === u) && x.pass === pw);
       if (!found) { toast('Invalid username/email or password'); return; }
-      const role = getRole(found.email);
-      found.role = role;
-      state.currentUser = found;
-      state.hostMode = (role === 'host' || role === 'admin');
+      const role = getRole(found.email); found.role = role;
+      state.currentUser = found; state.hostMode = (role === 'host' || role === 'admin');
       saveState(); renderAll(); closeOverlay('authOverlay');
       toast(role === 'host' ? 'Host Mode Activated!' : role === 'admin' ? 'Admin Mode Activated!' : 'Welcome back, @' + found.username);
     }
     else if (act === 'do-register') {
       const u = document.getElementById('regUser').value.trim();
-      const em = document.getElementById('regEmail').value.trim();
+      const em = document.getElementById('regEmail').value.trim().toLowerCase();
       const pw = document.getElementById('regPass').value;
       if (!u || !em.includes('@') || pw.length < 4) { toast('Enter valid username, email & 4+ char password'); return; }
-      if (state.users.some(x => x.username.toLowerCase() === u.toLowerCase() || x.email.toLowerCase() === em.toLowerCase())) { toast('Username or email already exists'); return; }
+      if (state.users.some(x => x.username.toLowerCase() === u.toLowerCase() || x.email.toLowerCase() === em)) { toast('Username or email already exists'); return; }
       const role = getRole(em);
       const nu = { username: u, email: em, pass: pw, role };
-      state.users.push(nu);
-      state.currentUser = nu;
-      state.hostMode = (role === 'host' || role === 'admin');
+      state.users.push(nu); syncUser(nu);
+      state.currentUser = nu; state.hostMode = (role === 'host' || role === 'admin');
       saveState(); renderAll(); closeOverlay('authOverlay');
       toast(role === 'host' ? 'Host Account Created!' : role === 'admin' ? 'Admin Account Created!' : 'Account created! Welcome @' + u);
     }
@@ -1409,30 +1246,28 @@
       const pw = document.getElementById('resetPass').value;
       const found = state.users.find(x => x.username.toLowerCase() === u || x.email.toLowerCase() === u);
       if (!found || pw.length < 4) { toast('Account not found or password too short'); return; }
-      found.pass = pw; saveState(); authMode = 'login'; renderAuth(); toast('Password updated!');
+      found.pass = pw; syncUser(found); saveState(); authMode = 'login'; renderAuth(); toast('Password updated!');
     }
     else if (act === 'logout') {
-      state.currentUser = null;
-      state.hostMode = false;
-      saveState(); renderAll(); closeOverlay('authOverlay');
-      toast('Logged out');
+      if (sb) await sb.auth.signOut();
+      state.currentUser = null; state.hostMode = false;
+      saveState(); renderAll(); closeOverlay('authOverlay'); toast('Logged out');
     }
     else if (act === 'open-chat' || act === 'open-chat-host') {
       chatRole = act === 'open-chat-host' ? 'host' : 'customer';
       closeOverlay('menuOverlay'); renderChat(); openOverlay('chatOverlay');
     }
     else if (act === 'set-chat-role') { chatRole = btn.dataset.role; renderChat(); }
-    else if (act === 'toggle-autoreply') { state.autoReply = !state.autoReply; saveState(); renderChat(); }
+    else if (act === 'toggle-autoreply') { state.autoReply = !state.autoReply; syncConfig(); saveState(); renderChat(); }
     else if (act === 'clear-chat') {
       state.chat = [{ sender: 'host', name: state.store.name, text: `Welcome to ${state.store.name}. How can we help you today?`, time: 'Just now' }];
-      state.autoReplySent = false; saveState(); renderChat();
+      state.autoReplySent = false;
+      if (sb) await sb.from('heysis_chat').delete().neq('id', 0);
+      saveState(); renderChat();
     }
     else if (act === 'send-chat') {
-      const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      inp.value = '';
-      pushChat(chatRole, txt);
+      const inp = document.getElementById('chatInput'), txt = inp.value.trim();
+      if (!txt) return; inp.value = ''; pushChat(chatRole, txt);
     }
     else if (act === 'send-faq') {
       const map = {
@@ -1443,58 +1278,43 @@
       };
       const [q, a] = map[btn.dataset.faq];
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      state.chat.push({ sender: 'customer', name: state.currentUser ? '@' + state.currentUser.username : 'GUEST', text: q, time });
-      state.chat.push({ sender: 'host', name: state.store.name, text: a, time });
-      saveState(); renderChat();
+      const m1 = { sender: 'customer', name: state.currentUser ? '@' + state.currentUser.username : 'GUEST', text: q, time };
+      const m2 = { sender: 'host', name: state.store.name, text: a, time };
+      state.chat.push(m1, m2); syncChatDB(m1); syncChatDB(m2); saveState(); renderChat();
     }
-    else if (act === 'open-add-product') { openProductEditor(null); }
+    else if (act === 'open-add-product') openProductEditor(null);
     else if (act === 'edit-product') { e.stopPropagation(); openProductEditor(btn.dataset.id); }
     else if (act === 'delete-product') {
       e.stopPropagation();
       state.products = state.products.filter(x => x.id !== btn.dataset.id);
-      saveState(); renderAll(); toast('Product deleted');
+      deleteProductDB(btn.dataset.id); saveState(); renderAll(); toast('Product deleted');
     }
     else if (act === 'ed-toggle-color') {
-      syncDraftFields();
-      const c = btn.dataset.color;
-      if (editDraft.colors.includes(c)) {
-        if (editDraft.colors.length > 1) editDraft.colors = editDraft.colors.filter(x => x !== c);
-      } else {
-        editDraft.colors.push(c);
-        if (!editDraft.imagesByColor[c]) editDraft.imagesByColor[c] = [];
-      }
+      syncDraftFields(); const c = btn.dataset.color;
+      if (editDraft.colors.includes(c)) { if (editDraft.colors.length > 1) editDraft.colors = editDraft.colors.filter(x => x !== c); }
+      else { editDraft.colors.push(c); if (!editDraft.imagesByColor[c]) editDraft.imagesByColor[c] = []; }
       renderProductEditor();
     }
     else if (act === 'add-custom-color') {
       syncDraftFields();
-      const name = document.getElementById('newColorName').value.trim();
-      const hex = document.getElementById('newColorHex').value;
+      const name = document.getElementById('newColorName').value.trim(), hex = document.getElementById('newColorHex').value;
       if (!name) return;
-      if (!state.colors.some(c => c.name.toLowerCase() === name.toLowerCase())) state.colors.push({ name, hex });
+      if (!state.colors.some(c => c.name.toLowerCase() === name.toLowerCase())) { state.colors.push({ name, hex }); syncConfig(); }
       if (!editDraft.colors.includes(name)) editDraft.colors.push(name);
       if (!editDraft.imagesByColor[name]) editDraft.imagesByColor[name] = [];
       saveState(); renderProductEditor();
     }
     else if (act === 'ed-add-url') {
-      syncDraftFields();
-      const url = prompt('Paste image URL for ' + btn.dataset.color);
-      if (url && url.trim()) {
-        if (!editDraft.imagesByColor[btn.dataset.color]) editDraft.imagesByColor[btn.dataset.color] = [];
-        editDraft.imagesByColor[btn.dataset.color].push(url.trim());
-        renderProductEditor();
-      }
+      syncDraftFields(); const url = prompt('Paste image URL for ' + btn.dataset.color);
+      if (url && url.trim()) { if (!editDraft.imagesByColor[btn.dataset.color]) editDraft.imagesByColor[btn.dataset.color] = []; editDraft.imagesByColor[btn.dataset.color].push(url.trim()); renderProductEditor(); }
     }
-    else if (act === 'ed-del-img') {
-      syncDraftFields();
-      editDraft.imagesByColor[btn.dataset.color].splice(Number(btn.dataset.idx), 1);
-      renderProductEditor();
-    }
+    else if (act === 'ed-del-img') { syncDraftFields(); editDraft.imagesByColor[btn.dataset.color].splice(Number(btn.dataset.idx), 1); renderProductEditor(); }
     else if (act === 'save-product') {
       syncDraftFields();
       if (!editDraft.title || !editDraft.price) { toast('Title and Price required'); return; }
       const idx = state.products.findIndex(x => x.id === editDraft.id);
       if (idx > -1) state.products[idx] = editDraft; else state.products.unshift(editDraft);
-      saveState(); renderAll(); closeOverlay('genericOverlay'); toast('Product saved!');
+      await syncProduct(editDraft); saveState(); renderAll(); closeOverlay('genericOverlay'); toast('Product saved!');
     }
     else if (act === 'open-discounts') {
       document.getElementById('genericTitle').textContent = 'Manage Discounts';
@@ -1502,15 +1322,13 @@
       document.getElementById('genericBody').innerHTML = state.products.map(p => `
         <div style="padding:10px 0;border-bottom:1px solid var(--border);">
           <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${p.title} (${p.discount || 0}% OFF)</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${[0,10,15,20,30,50].map(d => `<button class="host-chip ${(p.discount||0)===d?'accent':''}" data-action="set-disc" data-id="${p.id}" data-disc="${d}">${d}%</button>`).join('')}
-          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${[0,10,15,20,30,50].map(d => `<button class="host-chip ${(p.discount||0)===d?'accent':''}" data-action="set-disc" data-id="${p.id}" data-disc="${d}">${d}%</button>`).join('')}</div>
         </div>`).join('');
       openOverlay('genericOverlay');
     }
     else if (act === 'set-disc') {
       const p = state.products.find(x => x.id === btn.dataset.id);
-      if (p) { p.discount = Number(btn.dataset.disc); saveState(); renderAll(); document.querySelector('[data-action="open-discounts"]').click(); }
+      if (p) { p.discount = Number(btn.dataset.disc); syncProduct(p); saveState(); renderAll(); document.querySelector('[data-action="open-discounts"]').click(); }
     }
     else if (act === 'open-admins') {
       if (!state.currentUser || getRole(state.currentUser.email) !== 'host') return;
@@ -1519,33 +1337,14 @@
       const admins = state.adminEmails || [];
       const members = state.users.filter(u => u.email.toLowerCase() !== HOST_EMAIL.toLowerCase());
       document.getElementById('genericBody').innerHTML = `
-        <div class="field">
-          <label>Add Admin by Gmail</label>
-          <div style="display:flex;gap:6px;">
-            <input class="input" id="newAdminEmail" type="email" placeholder="staff@gmail.com">
-            <button class="btn btn-primary" data-action="add-admin-email">Add</button>
-          </div>
+        <div class="field"><label>Add Admin by Gmail</label><div style="display:flex;gap:6px;"><input class="input" id="newAdminEmail" type="email" placeholder="staff@gmail.com"><button class="btn btn-primary" data-action="add-admin-email">Add</button></div></div>
+        <div class="field"><label>Current Admins (${admins.length})</label>
+          ${admins.length ? admins.map(em => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--surface-2);border-radius:8px;margin-bottom:6px;"><span style="font-size:12.5px;font-weight:600;">${em}</span><button class="host-chip danger" data-action="remove-admin-email" data-email="${em}">Remove</button></div>`).join('') : '<div style="font-size:12px;color:var(--text-muted);">No admins added yet.</div>'}
         </div>
-        <div class="field">
-          <label>Current Admins (${admins.length})</label>
-          ${admins.length ? admins.map(em => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--surface-2);border-radius:8px;margin-bottom:6px;">
-              <span style="font-size:12.5px;font-weight:600;">${em}</span>
-              <button class="host-chip danger" data-action="remove-admin-email" data-email="${em}">Remove</button>
-            </div>`).join('') : '<div style="font-size:12px;color:var(--text-muted);">No admins added yet.</div>'}
-        </div>
-        <div class="field">
-          <label>Registered Users</label>
+        <div class="field"><label>Registered Users</label>
           ${members.map(u => {
             const isAdm = getRole(u.email) === 'admin';
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-                <div>
-                  <div style="font-size:13px;font-weight:700;">@${u.username} ${isAdm ? '<span style="color:var(--accent);font-size:11px;">(Admin)</span>' : ''}</div>
-                  <div style="font-size:11px;color:var(--text-muted);">${u.email}</div>
-                </div>
-                <button class="host-chip ${isAdm ? 'danger' : 'primary'}" data-action="toggle-user-admin" data-email="${u.email}">${isAdm ? 'Revoke' : 'Make Admin'}</button>
-              </div>`;
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><div><div style="font-size:13px;font-weight:700;">@${u.username} ${isAdm ? '<span style="color:var(--accent);font-size:11px;">(Admin)</span>' : ''}</div><div style="font-size:11px;color:var(--text-muted);">${u.email}</div></div><button class="host-chip ${isAdm ? 'danger' : 'primary'}" data-action="toggle-user-admin" data-email="${u.email}">${isAdm ? 'Revoke' : 'Make Admin'}</button></div>`;
           }).join('')}
         </div>`;
       openOverlay('genericOverlay');
@@ -1554,22 +1353,15 @@
       const em = document.getElementById('newAdminEmail').value.trim().toLowerCase();
       if (!em || !em.includes('@')) { toast('Enter a valid Gmail'); return; }
       if (!state.adminEmails) state.adminEmails = [];
-      if (!state.adminEmails.includes(em)) state.adminEmails.push(em);
-      saveState(); toast('Added Admin: ' + em);
-      document.querySelector('[data-action="open-admins"]').click();
+      if (!state.adminEmails.includes(em)) { state.adminEmails.push(em); syncAdminDB(em, true); }
+      saveState(); toast('Added Admin: ' + em); document.querySelector('[data-action="open-admins"]').click();
     }
     else if (act === 'remove-admin-email' || act === 'toggle-user-admin') {
       const em = btn.dataset.email.toLowerCase();
       if (!state.adminEmails) state.adminEmails = [];
-      if (state.adminEmails.includes(em)) {
-        state.adminEmails = state.adminEmails.filter(x => x !== em);
-        toast('Removed Admin: ' + em);
-      } else {
-        state.adminEmails.push(em);
-        toast('Granted Admin: ' + em);
-      }
-      saveState();
-      document.querySelector('[data-action="open-admins"]').click();
+      if (state.adminEmails.includes(em)) { state.adminEmails = state.adminEmails.filter(x => x !== em); syncAdminDB(em, false); toast('Removed Admin: ' + em); }
+      else { state.adminEmails.push(em); syncAdminDB(em, true); toast('Granted Admin: ' + em); }
+      saveState(); document.querySelector('[data-action="open-admins"]').click();
     }
     else if (act === 'open-store-info') {
       document.getElementById('genericTitle').textContent = 'Store Settings';
@@ -1590,7 +1382,7 @@
       state.store.announce = document.getElementById('stAnn').value.trim();
       state.store.freeShip = Number(document.getElementById('stShip').value) || 0;
       state.store.phone = document.getElementById('stPhone').value.trim();
-      saveState(); renderAll(); closeOverlay('genericOverlay'); toast('Store info updated!');
+      syncConfig(); saveState(); renderAll(); closeOverlay('genericOverlay'); toast('Store info updated!');
     }
     else if (act === 'export-data') {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -1598,10 +1390,7 @@
       toast('Exported JSON backup');
     }
     else if (act === 'reset-data') {
-      if (confirm('Reset all HEYSIS store data to default?')) {
-        state = structuredClone(DEFAULT_DATA);
-        saveState(); renderAll(); toast('Reset complete');
-      }
+      if (confirm('Reset all HEYSIS store data to default?')) { state = structuredClone(DEFAULT_DATA); saveState(); renderAll(); toast('Reset complete'); }
     }
   });
 
@@ -1609,8 +1398,7 @@
   document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('[data-action="send-chat"]').click(); });
   document.getElementById('chatPhotoInput').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader(); r.onload = () => pushChat(chatRole, '', r.result); r.readAsDataURL(f);
-    e.target.value = '';
+    const r = new FileReader(); r.onload = () => pushChat(chatRole, '', r.result); r.readAsDataURL(f); e.target.value = '';
   });
   document.getElementById('importFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
@@ -1620,8 +1408,7 @@
   });
   document.addEventListener('change', e => {
     if (e.target.dataset && e.target.dataset.uploadColor) {
-      const col = e.target.dataset.uploadColor;
-      syncDraftFields();
+      const col = e.target.dataset.uploadColor; syncDraftFields();
       if (!editDraft.imagesByColor[col]) editDraft.imagesByColor[col] = [];
       Array.from(e.target.files).forEach(file => {
         const reader = new FileReader();
@@ -1632,6 +1419,7 @@
   });
 
   renderAll();
+  initSupabase();
 })();
 </script>
 </body>
